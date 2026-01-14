@@ -1,0 +1,157 @@
+// App.jsx
+// Responsive E‑Commerce Product Page (Amazon/Flipkart style)
+// Uses mock API (simulated with fetch + setTimeout)
+
+import React, { useEffect, useState } from "react";
+
+// ---------- Mock API ----------
+const fetchProduct = () =>
+  new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        id: 1,
+        title: "Wireless Bluetooth Headphones",
+        price: 2999,
+        discount: 20,
+        description:
+          "High‑quality wireless headphones with noise cancellation and long battery life.",
+        images: [
+          "https://images.unsplash.com/photo-1518441986673-9bd77c6c07e1",
+          "https://images.unsplash.com/photo-1505740420928-5e560c06d30e",
+          "https://images.unsplash.com/photo-1585386959984-a41552231693",
+        ],
+        reviews: [
+          { id: 1, name: "Aman", rating: 5, comment: "Excellent sound quality!" },
+          { id: 2, name: "Pooja", rating: 4, comment: "Very comfortable and good battery." },
+        ],
+      });
+    }, 800);
+  });
+
+// ---------- Reusable Components ----------
+const Loader = () => (
+  <div className="flex justify-center items-center h-40">Loading...</div>
+);
+
+const ImageGallery = ({ images }) => {
+  const [active, setActive] = useState(0);
+
+  return (
+    <div className="w-full">
+      <img
+        src={images[active]}
+        alt="product"
+        className="w-full h-80 object-cover rounded-xl shadow"
+      />
+      <div className="flex gap-2 mt-3">
+        {images.map((img, idx) => (
+          <img
+            key={idx}
+            src={img}
+            alt="thumb"
+            onClick={() => setActive(idx)}
+            className={`w-16 h-16 object-cover rounded-lg cursor-pointer border ${
+              active === idx ? "border-black" : "border-gray-300"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const PriceBox = ({ price, discount }) => {
+  const finalPrice = price - (price * discount) / 100;
+  return (
+    <div className="my-3">
+      <p className="text-2xl font-bold text-green-600">₹{finalPrice}</p>
+      <p className="text-gray-500 line-through">₹{price}</p>
+      <p className="text-sm text-red-500">{discount}% OFF</p>
+    </div>
+  );
+};
+
+const AddToCart = ({ onAdd }) => {
+  const [qty, setQty] = useState(1);
+  const handleAdd = () => {
+    if (qty < 1) return alert("Quantity must be at least 1");
+    onAdd(qty);
+  };
+
+  return (
+    <div className="flex gap-3 mt-4">
+      <input
+        type="number"
+        min="1"
+        value={qty}
+        onChange={(e) => setQty(Number(e.target.value))}
+        className="border p-2 w-20 rounded"
+      />
+      <button
+        onClick={handleAdd}
+        className="bg-black text-white px-6 py-2 rounded-xl hover:opacity-80"
+      >
+        Add to Cart
+      </button>
+    </div>
+  );
+};
+
+const ReviewSection = ({ reviews }) => (
+  <div className="mt-10">
+    <h2 className="text-xl font-semibold mb-3">Customer Reviews</h2>
+    {reviews.map((r) => (
+      <div key={r.id} className="border-b py-3">
+        <p className="font-medium">{r.name}</p>
+        <p className="text-yellow-500">{"⭐".repeat(r.rating)}</p>
+        <p className="text-gray-600">{r.comment}</p>
+      </div>
+    ))}
+  </div>
+);
+
+// ---------- Main Page ----------
+export default function App() {
+  const [product, setProduct] = useState(null);
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    fetchProduct().then((data) => setProduct(data));
+  }, []);
+
+  const handleAddToCart = (qty) => {
+    setCartCount((prev) => prev + qty);
+    alert("Added to cart successfully");
+  };
+
+  if (!product) return <Loader />;
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-4">
+      <header className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">MyShop</h1>
+        <p className="font-medium">🛒 Cart: {cartCount}</p>
+      </header>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white p-5 rounded-2xl shadow">
+        <ImageGallery images={product.images} />
+
+        <div>
+          <h2 className="text-2xl font-semibold">{product.title}</h2>
+          <p className="text-gray-600 mt-2">{product.description}</p>
+
+          <PriceBox price={product.price} discount={product.discount} />
+
+          <AddToCart onAdd={handleAddToCart} />
+        </div>
+      </div>
+
+      <ReviewSection reviews={product.reviews} />
+    </div>
+  );
+}
+
+// ---------- Notes ----------
+// TailwindCSS classes are used for styling.
+// Fully responsive: grid switches to 2 columns on md screens.
+// All data comes from a mock API (fetchProduct).
